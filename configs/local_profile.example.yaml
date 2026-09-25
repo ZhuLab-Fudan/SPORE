@@ -1,0 +1,54 @@
+workdir: .
+ssh_host: localhost
+asset_ids:
+  UCE_WORK_DIR: uce_frozen_100k_raw_counts
+  UCE_MODEL_CHECKPOINT: uce_33l_8ep_1024t_1280
+  UCE_TOKEN_FILE: uce_full_model_all_tokens
+  CELL_ONTOLOGY_OWL: cl-basic-2026-06-08
+  CONTEXT_EMBEDDING_DIR: biolord_2023
+  CONTEXT_CELL_MAP: cellxgene_100k_20260803
+  TEDDY_CACHE_DIR: human_100k_sctab_like_donor_esm_cache
+  TEDDY_MODEL_DIR: teddy_g_70m_merck
+  TEDDY_DICT_DIR: geneformer_dicts_gc104m
+  GENEPT_TEDDY_TARGETS_DIR: genept_targets_teddy_g_70m
+  TF_CHECKPOINT_DIR: tf_sapiens
+  TF_INPUT_H5AD: human_100k_sctab_raw_full
+  SCCELLO_TOKENIZED_DATASET: geneformer_v1_10m_frozen_100k
+  SCCELLO_MODEL_DIR: sccello_zeroshot
+  GENEPT_TARGETS_DIR: genept_targets_geneformer_v1_10m
+  GENEFORMER_TRAIN_DATASET: geneformer_mtl_100k_train
+  GENEFORMER_VAL_DATASET: geneformer_mtl_100k_val
+  GENEFORMER_TEST_DATASET: geneformer_mtl_100k_test
+  GENEFORMER_PRETRAINED_DIR: geneformer_v1_10m_ctheodoris
+  E4_TRAIN_INDICES: e4_nested_stratified_subset
+asset_paths:
+  UCE_WORK_DIR: ./resources/uce_work_dir
+  UCE_MODEL_CHECKPOINT: ./resources/uce_model_checkpoint
+  UCE_TOKEN_FILE: ./resources/uce_token_file
+  CELL_ONTOLOGY_OWL: ./resources/cell_ontology_owl
+  CONTEXT_EMBEDDING_DIR: ./resources/context_embedding_dir
+  CONTEXT_CELL_MAP: ./resources/context_cell_map
+  TEDDY_CACHE_DIR: ./resources/teddy_cache_dir
+  TEDDY_MODEL_DIR: ./resources/teddy_model_dir
+  TEDDY_DICT_DIR: ./resources/teddy_dict_dir
+  GENEPT_TEDDY_TARGETS_DIR: ./resources/genept_teddy_targets_dir
+  TF_CHECKPOINT_DIR: ./resources/tf_checkpoint_dir
+  TF_INPUT_H5AD: ./resources/tf_input_h5ad
+  SCCELLO_TOKENIZED_DATASET: ./resources/sccello_tokenized_dataset
+  SCCELLO_MODEL_DIR: ./resources/sccello_model_dir
+  GENEPT_TARGETS_DIR: ./resources/genept_targets_dir
+  GENEFORMER_TRAIN_DATASET: ./resources/geneformer_train_dataset
+  GENEFORMER_VAL_DATASET: ./resources/geneformer_val_dataset
+  GENEFORMER_TEST_DATASET: ./resources/geneformer_test_dataset
+  GENEFORMER_PRETRAINED_DIR: ./resources/geneformer_pretrained_dir
+  E4_TRAIN_INDICES: ./resources/e4/1pct.json
+env:
+  SPORE_ROOT: .
+  SPORE_SRC: ./src
+  SPORE_PYTHON: python
+  GENEFORMER_PYTHON: python
+  UCE_PYTHON: python
+  UCE_ROOT: ./external/UCE
+  TF_PYTHON: python
+  SCCELLO_PYTHON: python
+  TEDDY_PYTHON: python

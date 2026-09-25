@@ -1,0 +1,35 @@
+schema: spore.task-protocol-set.v1
+id: e1_reusable_transfer_v1
+suite_id: e1_reusable_transfer_v1
+tasks:
+  cell_type:
+    collector: scripts/results/tasks/cell_type/collect_celltype_prediction_metrics.py
+    required_artifacts:
+    - metrics
+    - predictions
+    - label_map
+  cancer_finder:
+    collector: scripts/results/tasks/downstream/collect_scfm_bench_downstream_metrics.py
+    required_artifacts:
+    - summary
+    - split_and_decoder_provenance
+  drug_sensitivity:
+    collector: scripts/results/tasks/drug_sensitivity/collect_scad_protocol_tables.py
+    required_artifacts:
+    - four_drug_summary
+    - decoder_search_provenance
+  frogs_go:
+    collector: scripts/results/tasks/downstream/collect_scfm_bench_downstream_metrics.py
+    required_artifacts:
+    - summary
+    - gene_vocabulary_provenance
+  frogs_tissue:
+    collector: scripts/results/tasks/downstream/collect_scfm_bench_downstream_metrics.py
+    required_artifacts:
+    - summary
+    - gene_vocabulary_provenance
+  ugrn:
+    collector: scripts/results/tasks/grn/collect_ugrn_baseline_emb.py
+    required_artifacts:
+    - summary
+    - coverage_manifest

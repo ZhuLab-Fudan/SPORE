@@ -1,0 +1,45 @@
+schema: spore.posttraining-recipe.v2
+recipe_id: teddy
+method: teddy
+assets:
+  TEDDY_CACHE_DIR: human_100k_sctab_like_donor_esm_cache
+  TEDDY_MODEL_DIR: teddy_g_70m_merck
+  TEDDY_DICT_DIR: geneformer_dicts_gc104m
+  GENEPT_TEDDY_TARGETS_DIR: genept_targets_teddy_g_70m
+  CELL_ONTOLOGY_OWL: cl-basic-2026-06-08
+  CONTEXT_EMBEDDING_DIR: biolord_2023
+  CONTEXT_CELL_MAP: cellxgene_100k_20260803
+initialization:
+  require_explicit_checkpoint: true
+parameters:
+  cache_dir: ${TEDDY_CACHE_DIR}
+  model_dir: ${TEDDY_MODEL_DIR}
+  dict_dir: ${TEDDY_DICT_DIR}
+  label_col: cell_type_ontology_term_id
+  id_col: soma_joinid
+  mode: full
+  loss: aosl
+  ontology_owl: ${CELL_ONTOLOGY_OWL}
+  ontology_beta: 0.5
+  ontology_tau: 0.5
+  cell_loss_weight: 1.0
+  batch_size: 2
+  epochs: 3
+  lr: 1.0e-05
+  class_weights: balanced
+  log_every_steps: 200
+  seed: 37
+  context_embedding_dir: ${CONTEXT_EMBEDDING_DIR}
+  context_cell_map: ${CONTEXT_CELL_MAP}
+  context_loss: bank
+  context_weight: 0.1
+  context_temperature: 0.07
+  context_projector_hidden_dim: 512
+  genept_mode: joint
+  genept_targets_dir: ${GENEPT_TEDDY_TARGETS_DIR}
+  genept_lambda_max: 0.05
+  genept_ramp_ratio: 0.1
+  genept_batch_size: 8192
+  genept_projector_lr_multiplier: 10.0
+  genept_projector_warmup_ratio: 0.05
+  selection_metric: hierarchy_corrected_macro_f1

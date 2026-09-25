@@ -1,0 +1,32 @@
+schema: spore.evaluation-suite.v1
+id: e1_reusable_transfer_v1
+paper_scope: reusable_single_checkpoint_transfer
+task_protocols_config: ../protocols/e1_reusable_transfer_v1.yaml
+task_order: &id001
+- cell_type
+- cancer_finder
+- drug_sensitivity
+- frogs_go
+- frogs_tissue
+- ugrn
+task_metadata:
+  cell_type:
+    display_name: Cell Type
+  cancer_finder:
+    display_name: Cancer-Finder
+  drug_sensitivity:
+    display_name: Drug Sensitivity
+    upstream_readout: SCAD
+    naming_rule: SCAD is the upstream domain-adaptation predictor/protocol; use drug_sensitivity
+      for the general Spore task identity and paper label.
+  frogs_go:
+    display_name: Gene-GO
+  frogs_tissue:
+    display_name: Gene-Tissue
+  ugrn:
+    display_name: UGRN
+profiles:
+  paper_e1:
+    description: Six reported transfer tasks.
+    tasks: *id001
+views: {}

@@ -1,0 +1,48 @@
+schema: spore.posttraining-recipe.v2
+recipe_id: uce
+method: uce
+assets:
+  UCE_WORK_DIR: uce_frozen_100k_raw_counts
+  UCE_MODEL_CHECKPOINT: uce_33l_8ep_1024t_1280
+  UCE_TOKEN_FILE: uce_full_model_all_tokens
+  CELL_ONTOLOGY_OWL: cl-basic-2026-06-08
+  CONTEXT_EMBEDDING_DIR: biolord_2023
+  CONTEXT_CELL_MAP: cellxgene_100k_20260803
+initialization:
+  require_explicit_checkpoint: true
+parameters:
+  work_dir: ${UCE_WORK_DIR}
+  metadata_h5ad: ${UCE_WORK_DIR}/input_gene_symbols_uce_adata.h5ad
+  dataset_name: input_gene_symbols
+  stage: full_after_head
+  seed: 37
+  sentence_sampling_seed: 37
+  freeze_gene_embeddings: true
+  model_checkpoint: ${UCE_MODEL_CHECKPOINT}
+  token_file: ${UCE_TOKEN_FILE}
+  batch_size: 1
+  gradient_accumulation_steps: 16
+  eval_batch_size: 1
+  epochs: 3
+  pad_length: 1536
+  sample_size: 1024
+  nlayers: 33
+  d_hid: 5120
+  head_lr: 0.0001
+  backbone_lr: 1.0e-06
+  hidden_dim: 512
+  dropout: 0.1
+  weight_decay: 0.0001
+  loss: aosl
+  ontology_owl: ${CELL_ONTOLOGY_OWL}
+  ontology_beta: 0.5
+  ontology_tau: 1.0
+  context_embedding_dir: ${CONTEXT_EMBEDDING_DIR}
+  context_cell_map: ${CONTEXT_CELL_MAP}
+  context_loss: bank
+  context_weight: 0.1
+  context_temperature: 0.07
+  context_projector_hidden_dim: 512
+  selection_metric: hierarchy_corrected_macro_f1
+  top_n_backbone_layers: 8
+  genept_mode: none

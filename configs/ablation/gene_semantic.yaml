@@ -1,0 +1,40 @@
+schema: spore.posttraining-recipe.v2
+recipe_id: geneformer_e4_gene_semantic
+method: geneformer
+assets:
+  GENEFORMER_TRAIN_DATASET: geneformer_mtl_100k_train
+  GENEFORMER_VAL_DATASET: geneformer_mtl_100k_val
+  GENEFORMER_TEST_DATASET: geneformer_mtl_100k_test
+  GENEFORMER_PRETRAINED_DIR: geneformer_v1_10m_ctheodoris
+  GENEPT_TARGETS_DIR: genept_targets_geneformer_v1_10m
+initialization:
+  require_explicit_checkpoint: true
+parameters:
+  train_dataset: ${GENEFORMER_TRAIN_DATASET}
+  val_dataset: ${GENEFORMER_VAL_DATASET}
+  test_dataset: ${GENEFORMER_TEST_DATASET}
+  pretrained_path: ${GENEFORMER_PRETRAINED_DIR}
+  label_column: cell_type_ontology_term_id
+  id_column: soma_joinid
+  mode: full
+  loss: flat_ce
+  batch_size: 32
+  epochs: 3
+  lr: 2.0e-05
+  head_lr: 0.001
+  weight_decay: 0.01
+  dropout: 0.1
+  seed: 37
+  eval_every_steps: 500
+  num_workers: 0
+  extract_embeddings: 1
+  cell_loss_weight: 1.0
+  selection_metric: hierarchy_corrected_macro_f1
+  genept_mode: projector_only
+  genept_targets_dir: ${GENEPT_TARGETS_DIR}
+  genept_lambda_max: 0.05
+  genept_ramp_ratio: 0.1
+  genept_batch_size: 8192
+  genept_loss_interval: 1
+  genept_projector_lr_multiplier: 10.0
+  genept_projector_warmup_ratio: 0.05

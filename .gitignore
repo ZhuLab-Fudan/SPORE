@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+outputs/
+resources/
+data/
+inputs/
+wandb/
+*.pt
+*.pth
+*.safetensors
+*.h5ad
+*.npy
+*.npz

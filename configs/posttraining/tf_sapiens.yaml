@@ -1,0 +1,49 @@
+schema: spore.posttraining-recipe.v2
+recipe_id: tf_sapiens
+method: transcriptformer
+assets:
+  TF_CHECKPOINT_DIR: tf_sapiens
+  TF_INPUT_H5AD: human_100k_sctab_raw_full
+  CELL_ONTOLOGY_OWL: cl-basic-2026-06-08
+  CONTEXT_EMBEDDING_DIR: biolord_2023
+  CONTEXT_CELL_MAP: cellxgene_100k_20260803
+initialization:
+  require_explicit_checkpoint: true
+parameters:
+  checkpoint_dir: ${TF_CHECKPOINT_DIR}
+  input_h5ad: ${TF_INPUT_H5AD}
+  stage: full_after_head
+  label_column: cell_type_ontology_term_id
+  id_column: soma_joinid
+  split_column: split
+  gene_col_name: feature_id
+  seed: 37
+  epochs: 3
+  batch_size: 2
+  gradient_accumulation_steps: 8
+  eval_batch_size: 2
+  lr: 0.0001
+  backbone_lr: 1.0e-06
+  weight_decay: 0.0001
+  hidden_dim: 512
+  dropout: 0.1
+  gradient_clip_norm: 1.0
+  log_every_steps: 200
+  patience: 2
+  compile_block_mask: false
+  mixed_precision: true
+  freeze_gene_embeddings: true
+  normalize_to_scale: 10000
+  use_raw: true
+  loss: aosl
+  ontology_owl: ${CELL_ONTOLOGY_OWL}
+  ontology_beta: 0.5
+  ontology_tau: 1.0
+  context_embedding_dir: ${CONTEXT_EMBEDDING_DIR}
+  context_cell_map: ${CONTEXT_CELL_MAP}
+  context_loss: bank
+  context_weight: 0.1
+  context_temperature: 0.07
+  context_projector_hidden_dim: 512
+  genept_mode: none
+  selection_metric: hierarchy_corrected_macro_f1

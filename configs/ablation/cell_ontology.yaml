@@ -1,0 +1,35 @@
+schema: spore.posttraining-recipe.v2
+recipe_id: geneformer_e4_cell_ontology
+method: geneformer
+assets:
+  GENEFORMER_TRAIN_DATASET: geneformer_mtl_100k_train
+  GENEFORMER_VAL_DATASET: geneformer_mtl_100k_val
+  GENEFORMER_TEST_DATASET: geneformer_mtl_100k_test
+  GENEFORMER_PRETRAINED_DIR: geneformer_v1_10m_ctheodoris
+  CELL_ONTOLOGY_OWL: cl-basic-2026-06-08
+initialization:
+  require_explicit_checkpoint: true
+parameters:
+  train_dataset: ${GENEFORMER_TRAIN_DATASET}
+  val_dataset: ${GENEFORMER_VAL_DATASET}
+  test_dataset: ${GENEFORMER_TEST_DATASET}
+  pretrained_path: ${GENEFORMER_PRETRAINED_DIR}
+  label_column: cell_type_ontology_term_id
+  id_column: soma_joinid
+  mode: full
+  loss: aosl
+  batch_size: 32
+  epochs: 3
+  lr: 2.0e-05
+  head_lr: 0.001
+  weight_decay: 0.01
+  dropout: 0.1
+  seed: 37
+  eval_every_steps: 500
+  num_workers: 0
+  extract_embeddings: 1
+  cell_loss_weight: 1.0
+  selection_metric: hierarchy_corrected_macro_f1
+  ontology_owl: ${CELL_ONTOLOGY_OWL}
+  ontology_beta: 0.5
+  ontology_tau: 0.5

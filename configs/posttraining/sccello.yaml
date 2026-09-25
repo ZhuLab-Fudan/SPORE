@@ -1,0 +1,52 @@
+schema: spore.posttraining-recipe.v2
+recipe_id: sccello
+method: sccello
+assets:
+  SCCELLO_TOKENIZED_DATASET: geneformer_v1_10m_frozen_100k
+  SCCELLO_MODEL_DIR: sccello_zeroshot
+  GENEPT_TARGETS_DIR: genept_targets_geneformer_v1_10m
+  CELL_ONTOLOGY_OWL: cl-basic-2026-06-08
+  CONTEXT_EMBEDDING_DIR: biolord_2023
+  CONTEXT_CELL_MAP: cellxgene_100k_20260803
+initialization:
+  require_explicit_checkpoint: true
+parameters:
+  tokenized_dataset: ${SCCELLO_TOKENIZED_DATASET}
+  model_dir: ${SCCELLO_MODEL_DIR}
+  label_column: cell_type_ontology_term_id
+  id_column: soma_joinid
+  mode: full
+  loss: aosl
+  ontology_owl: ${CELL_ONTOLOGY_OWL}
+  ontology_beta: 0.5
+  ontology_tau: 0.5
+  cell_loss_weight: 1.0
+  batch_size: 2
+  epochs: 3
+  learning_rate: 1.0e-06
+  head_learning_rate: 0.0001
+  weight_decay: 0.01
+  head_weight_decay: 0.0001
+  max_length: 2048
+  head_type: mlp
+  head_hidden_dim: 512
+  dropout: 0.1
+  gradient_clip_norm: 1.0
+  eval_every_steps: 0
+  class_weights: none
+  log_every_steps: 200
+  seed: 37
+  context_embedding_dir: ${CONTEXT_EMBEDDING_DIR}
+  context_cell_map: ${CONTEXT_CELL_MAP}
+  context_loss: bank
+  context_weight: 0.1
+  context_temperature: 0.07
+  context_projector_hidden_dim: 512
+  genept_mode: joint
+  genept_targets_dir: ${GENEPT_TARGETS_DIR}
+  genept_lambda_max: 0.05
+  genept_ramp_ratio: 0.1
+  genept_batch_size: 8192
+  genept_projector_lr_multiplier: 10.0
+  genept_projector_warmup_ratio: 0.05
+  selection_metric: hierarchy_corrected_macro_f1
