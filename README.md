@@ -1,17 +1,14 @@
 # SPORE
 
-Anonymous implementation accompanying the ICLR 2027 submission
-**“SPORE: Semantic-Aware Global Post-Training for Reusable Single-Cell Representations.”**
+This repository contains the code for
+**SPORE: Semantic-Aware Global Post-Training for Reusable Single-Cell Representations.**
 
-SPORE semantically post-trains pretrained single-cell foundation models once
-and reuses the resulting checkpoint across studies and downstream tasks. The
-framework combines ontology-aware cell supervision, biological-context
-alignment, and gene-semantic alignment where supported.
+SPORE post-trains a single-cell foundation model once using cell identity,
+biological context, and gene semantics where supported. The resulting
+checkpoint can be reused across studies and downstream tasks.
 
-This repository contains the post-training objectives, backbone runners,
-paper configurations, and downstream evaluation code. Public datasets and
-pretrained weights are obtained from their original providers.
-Large derived artifacts are not included in this anonymous snapshot.
+The repository includes post-training objectives, backbone runners,
+experiment configurations, and evaluation scripts.
 
 ## Method at a glance
 
@@ -34,24 +31,36 @@ learned semantic heads directly.
 
 ![SPORE method: global semantic post-training and checkpoint reuse](assets/spore_method.png)
 
+## Experiments
+
+The experiment IDs in the scripts and configuration files follow the four
+experiments in the paper.
+
+| ID | Experiment | Questions |
+| --- | --- | --- |
+| E1 | Frozen Downstream Transfer | **Probed Transfer:** Does post-training improve frozen representations over pretrained checkpoints across diverse downstream tasks? |
+| E2 | Representation Accessibility and Geometry | **Embedding Space:** How does post-training reshape the embedding space in terms of biological structure, few-shot accessibility, and continuity? |
+| E3 | Probe-Free Semantic Inference | **Direct Inference:** Can the post-trained semantic heads predict cell identity and biological context directly without training a probe? |
+| E4 | Supervision Ablations and Data Efficiency | **Mechanism & Data Efficiency:** Which supervision signals, gradient/sensitivity behaviors, and data-scaling factors drive post-training performance? |
+
 ## Repository map
 
 - `src/spore/`: objectives, backbone adapters, checkpoint and task runtime,
   task metrics, and embedding artifact contracts.
-- `configs/posttraining/`: five backbone recipes and one fixed-step E4 template.
+- `configs/posttraining/`: five backbone recipes and a fixed-step data efficiency recipe (E4).
 - `configs/ablation/`: four Geneformer component-control recipes; Frozen is
   the no-post-training reference.
 - `configs/local_profile.example.yaml`: logical resource names and example
   bindings. Replace the example paths with your local resources.
-- `src/config/scientific/{suites,protocols}/`: six-task E1 evaluation contract.
+- `src/config/scientific/{suites,protocols}/`: task suites and evaluation protocols for frozen transfer (E1).
 - `scripts/`: selected data preparation, evaluation, aggregation, and figure
-  generation entry points. `MANIFEST.sha256.json` lists every shipped file.
+  generation entry points.
 - `assets/spore_method.png`: overview of supervision and checkpoint reuse.
 
 ## Environment and resources
 
 Start with the upstream environment for the backbone you intend to use. Then
-add this snapshot without replacing that backbone's dependency versions:
+install SPORE while preserving the backbone's dependency versions.
 
 ```bash
 uv pip install --no-deps -e .
@@ -63,13 +72,22 @@ Install the corresponding upstream package: [Geneformer](https://github.com/epig
 [UCE](https://github.com/snap-stanford/UCE), or
 [TranscriptFormer](https://github.com/czi-ai/transcriptformer). Their
 installation instructions define the backbone dependencies. Geneformer and
-the E4 subset preparer use `datasets`; TF-Sapiens uses `omegaconf`. The
+the data efficiency subset script use `datasets`. TF-Sapiens uses `omegaconf`. The
 included `uv.lock` provides a Python 3.10 environment for common CLI and task
 utilities; backbone environments may have different dependency versions.
 
-For UCE, set `UCE_ROOT` to the acquired upstream checkout containing
-`eval_data.py` and `model.py`, or put that checkout on `PYTHONPATH`. The example
-machine profile uses `./external/UCE` as a replaceable local binding.
+For UCE, set `UCE_ROOT` to the upstream checkout containing `eval_data.py`
+and `model.py`, or add that checkout to `PYTHONPATH`. The example profile
+uses `./external/UCE`. To use gene symbols as the variable names in a
+prepared H5AD file, run:
+
+```bash
+python scripts/benchmark/uce/data/prepare_input.py \
+  --input-h5ad inputs/cells.h5ad --output-h5ad inputs/uce.h5ad
+```
+
+The script reads symbols from `var["feature_name"]` by default and writes a
+coverage report to `inputs/uce.mapping.json`.
 
 TF-Sapiens uses a separate Python 3.11 environment with the
 [upstream TranscriptFormer 0.6.1 dependencies](https://github.com/czi-ai/transcriptformer/blob/main/pyproject.toml),
@@ -81,17 +99,17 @@ uv pip install --python .venv-tf/bin/python transcriptformer==0.6.1 omegaconf==2
 uv pip install --python .venv-tf/bin/python --no-deps -e .
 ```
 
-No third-party source code is vendored here.
+### Data and resource setup
 
-Prepare the fixed human 100,000-cell train/validation/test split from
-[CELLxGENE Census LTS 2025-11-08](https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html),
-preserving the paper's donor and label split contract. Supply the Cell Ontology,
-BioLORD context targets, GenePT targets, and each backbone's pretrained
-checkpoint and native tokenizer/input resources. Public model entry points
-are linked above.
-Other external task data and pretrained resources must be obtained under their
-original licenses. The example profile uses logical IDs; edit its paths to
-match your own copies before executing a training plan.
+To reproduce the paper's split, prepare 100,000 human cells from
+[CELLxGENE Census LTS 2025-11-08](https://chanzuckerberg.github.io/cellxgene-census/cellxgene_census_docsite_data_release_info.html).
+Assign each donor to a single partition. The paper uses 69,809 cells for
+post-training, 15,001 for validation, and 15,190 for testing. Keep each
+cell's `soma_joinid`, Cell Ontology label, and split assignment consistent
+across backbones.
+
+Set the paths in [the example profile](configs/local_profile.example.yaml)
+to your local copies of the following resources.
 
 | Resource | Profile binding | Purpose |
 | --- | --- | --- |
@@ -142,12 +160,14 @@ stage for a completed checkpoint. For downstream benchmarks, export the
 selected checkpoint's fixed cell or gene representations and use the task
 entry points below.
 
-The E4 component controls use `configs/ablation/cell_flat.yaml`,
-`cell_ontology.yaml`, `context.yaml`, and `gene_semantic.yaml` with the same
-planning command. The context-only control selects its validation context
-loss; the other reference recipes select hierarchy-compatible validation
-macro-F1. Internal result keys are mapped to the paper labels Frozen, Cell
-(flat), Cell (ontology), Context, Gene semantic, and SPORE by the E4 collector.
+### Supervision ablations (E4)
+
+Use the same planning command with the four recipes in `configs/ablation/`:
+`cell_flat.yaml`, `cell_ontology.yaml`, `context.yaml`, and `gene_semantic.yaml`.
+The context-only run selects its checkpoint by validation context loss.
+The other runs use hierarchy-compatible validation macro-F1. The Table 5
+collector reports Frozen, Cell (flat), Cell (ontology), Context, Gene semantic,
+and SPORE.
 
 ## Evaluation and paper map
 
@@ -161,17 +181,17 @@ for a new installation, start with the direct task scripts.
 
 | Paper object | Code and inputs | Output |
 | --- | --- | --- |
-| Table 1, frozen transfer | Task runners under `scripts/benchmark/tasks/`, using the same selected checkpoint for every applicable target task | Per-task metrics for the transfer matrix |
+| E1 · Table 1, frozen transfer | Task runners under `scripts/benchmark/tasks/`, using the same selected checkpoint for every applicable target task | Per-task metrics for the transfer matrix |
 | Cell annotation | `scripts/results/tasks/cell_type/collect_celltype_prediction_metrics.py`; labels, predictions, ontology | hAcc and hMacro-F1 summary |
 | Cancer-Finder | `scripts/benchmark/tasks/cancer_finder/run_vrex_hparam.py`; four domain embeddings and labels | Domain AUROC and decoder selection record |
 | Drug Sensitivity | `scripts/benchmark/tasks/scad_baseline/run_scad_trainer.py`; four drug splits and embeddings | Validation-selected AUC summaries |
 | Gene-Tissue/Gene-GO | `scripts/benchmark/tasks/frogs/run_gene_tasks.py`; gene vectors and external FRoGS data (`--frogs-root`) | Task summary CSV |
 | UGRN | `scripts/benchmark/tasks/grn/run_ugrn_baseline_emb.py`; gene vectors and network inputs | Per-network AUPRC and coverage |
 | Perturbation screen | `scripts/results/tasks/perturbation_prediction/collect_perteval_metrics.py`; external PertEval outputs | Compact metric table |
-| Figure 3 and E2 appendix | `scripts/experiment/experiment2/analyze/` and `scripts/experiment/experiment2/paper/plot_figure3_matched.py`; matched 256-dimensional embeddings | Few-shot and geometry CSVs, figure PDF |
-| E3 direct inference | `scripts/experiment/experiment3/run/` and `scripts/experiment/experiment3/collect/collect_truth_supported_hmacro.py`; fixed candidate bank, predictions, ontology | ID/OOD annotation and context metrics |
-| Table 5, component comparison | `configs/ablation/` and `scripts/experiment/experiment4/collect/collect_component_ablation_from_e1.py`; qualified task summaries | Component comparison CSV |
-| Table 6, fixed-compute data efficiency | `geneformer_e4_fixedsteps.yaml`, nested 1/3/10/30/100% subsets, and `scripts/experiment/experiment4/collect/collect_table6_full_spore_scaling.py` | Five-endpoint fixed-2,000-step summary |
+| E2 · Figure 3 and appendix | `scripts/experiment/experiment2/analyze/` and `scripts/experiment/experiment2/paper/plot_figure3_matched.py`; matched 256-dimensional embeddings | Few-shot and geometry CSVs, figure PDF |
+| E3 · Probe-free inference | `scripts/experiment/experiment3/run/` and `scripts/experiment/experiment3/collect/collect_truth_supported_hmacro.py`; fixed candidate bank, predictions, ontology | ID/OOD annotation and context metrics |
+| E4 · Table 5, component comparison | `configs/ablation/` and `scripts/experiment/experiment4/collect/collect_component_ablation_from_e1.py`; qualified task summaries | Component comparison CSV |
+| E4 · Table 6, fixed-compute data efficiency | `geneformer_e4_fixedsteps.yaml`, nested 1/3/10/30/100% subsets, and `scripts/experiment/experiment4/collect/collect_table6_full_spore_scaling.py` | Five-endpoint fixed-2,000-step summary |
 
 For example, after preparing the four Cancer-Finder domain embedding/label
 inputs, run its validation-selected search:
@@ -188,13 +208,14 @@ some fit a downstream readout while the SPORE checkpoint remains frozen.
 Cancer-Finder search additionally requires `optuna`; acquire FRoGS and GeneLink
 inputs separately and pass their locations explicitly.
 
-E4's `0% (Frozen)` reference is outside the nested subset grid. Ontology
-geometry belongs to E2, not to E4 scaling. Gene-level results for UCE and
-TF-Sapiens use their native fixed gene interfaces.
+UCE and TF-Sapiens use their native fixed gene interfaces for gene-level tasks.
 
-The E4 fixed-compute grid uses
-`scripts/experiment/experiment4/prepare_nested_subsets.py` with the prepared
-Geneformer training dataset.
+### Fixed-compute data efficiency (E4)
+
+Use `scripts/experiment/experiment4/prepare_nested_subsets.py` with the
+prepared Geneformer training dataset to create five nested subsets.
+Table 6 compares these runs with the original pretrained checkpoint,
+shown separately as `0% (Frozen)`.
 
 For each of `1pct`, `3pct`, `10pct`, `30pct`, and `100pct`, bind
 `E4_TRAIN_INDICES` in the local profile to the corresponding JSON file, then
@@ -202,5 +223,5 @@ plan `configs/posttraining/geneformer_e4_fixedsteps.yaml` with a distinct run
 ID. The recipe stops at 2,000 optimizer steps; its 100-epoch ceiling only
 ensures the 1% subset can reach that budget. Use the same held-out validation
 and test partitions and the same downstream evaluation suite for all five
-fractions. The 100% E4 checkpoint is distinct from the three-epoch checkpoint
-used in the main transfer table.
+fractions. The 100% run uses the same 2,000-step budget as the other
+subsets. Table 1 uses a separate checkpoint trained for three epochs.

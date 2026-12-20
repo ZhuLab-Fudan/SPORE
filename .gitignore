@@ -4,6 +4,9 @@ __pycache__/
 outputs/
 resources/
 data/
+!/scripts/benchmark/uce/data/
+/scripts/benchmark/uce/data/*
+!/scripts/benchmark/uce/data/prepare_input.py
 inputs/
 wandb/
 *.pt
